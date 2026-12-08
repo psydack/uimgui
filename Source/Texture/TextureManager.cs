@@ -229,9 +229,9 @@ namespace UImGui.Texture
 		{
 			FreeGlyphRangeArrays();
 
-			foreach (var tex in _textureIds.Keys)
+			foreach (var id in _backendOwnedIds)
 			{
-				if (tex is Texture2D tex2d)
+				if (_textures.TryGetValue(id, out var tex) && tex is Texture2D tex2d)
 					UnityEngine.Object.Destroy(tex2d);
 			}
 

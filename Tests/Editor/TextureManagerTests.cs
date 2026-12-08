@@ -61,5 +61,19 @@ namespace UImGui.Tests
 			Assert.AreEqual(1, mgr.GetDiagnostics().UserRegisteredCount);
 			UnityEngine.Object.DestroyImmediate(tex);
 		}
+
+		[Test]
+		public void Shutdown_DoesNotDestroyUserRegisteredTexture()
+		{
+			var mgr = new TextureManager();
+			var tex = new Texture2D(4, 4);
+			IntPtr id = mgr.GetTextureId(tex);
+
+			mgr.Shutdown();
+
+			Assert.IsTrue(tex != null);
+			Assert.IsFalse(mgr.TryGetTexture(id, out _));
+			UnityEngine.Object.DestroyImmediate(tex);
+		}
 	}
 }
