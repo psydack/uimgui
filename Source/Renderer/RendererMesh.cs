@@ -183,7 +183,9 @@ namespace UImGui.Renderer
 			commandBuffer.SetViewport(new Rect(0f, 0f, framebufferOutputSize.x, framebufferOutputSize.y));
 			commandBuffer.SetViewProjectionMatrices(
 				Matrix4x4.Translate(new Vector3(0.5f / framebufferOutputSize.x, 0.5f / framebufferOutputSize.y, 0f)), // Small adjustment to improve text.
-				Matrix4x4.Ortho(0f, framebufferOutputSize.x, framebufferOutputSize.y, 0f, 0f, 1f));
+				// Vertices are in display units; the viewport maps them onto the framebuffer's pixels.
+				Matrix4x4.Ortho(drawData.DisplayPos.X, drawData.DisplayPos.X + drawData.DisplaySize.X,
+					drawData.DisplayPos.Y + drawData.DisplaySize.Y, drawData.DisplayPos.Y, 0f, 1f));
 
 			int subMeshOffset = 0;
 			for (int n = 0, nMax = drawData.CmdListsCount; n < nMax; ++n)

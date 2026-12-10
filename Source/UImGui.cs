@@ -363,6 +363,15 @@ namespace UImGui
 
 		internal void RenderDrawData(CommandBuffer buffer)
 		{
+			RenderDrawData(buffer, null);
+		}
+
+		/// <summary>
+		/// Draws the last frame into a target of <paramref name="framebufferSize"/> pixels, scaling from the
+		/// display size the layout used. Pass null to keep the frame's own framebuffer scale.
+		/// </summary>
+		internal void RenderDrawData(CommandBuffer buffer, Vector2? framebufferSize)
+		{
 			if (buffer == null || _renderer == null)
 			{
 				return;
@@ -375,7 +384,16 @@ namespace UImGui
 			{
 				_renderCommandBuffer.Clear();
 			}
-			_renderer.RenderDrawLists(buffer, ImGui.GetDrawData());
+
+			ImDrawDataPtr drawData = ImGui.GetDrawData();
+			if (framebufferSize.HasValue && drawData.DisplaySize.X > 0f && drawData.DisplaySize.Y > 0f)
+			{
+				drawData.FramebufferScale = new System.Numerics.Vector2(
+					framebufferSize.Value.x / drawData.DisplaySize.X,
+					framebufferSize.Value.y / drawData.DisplaySize.Y);
+			}
+
+			_renderer.RenderDrawLists(buffer, drawData);
 			Constants.DrawListMarker.End();
 		}
 

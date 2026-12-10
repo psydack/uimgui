@@ -26,6 +26,17 @@ namespace UImGui.Renderer
 				using var builder = renderGraph.AddUnsafePass<PassData>("UImGui CommandBuffer Pass", out var passData);
 				var resourceData = frameData.Get<UniversalResourceData>();
 				passData.ColorTarget = resourceData.activeColorTexture;
+				// An intermediate color target is render-scaled before upscaling and full size after it. The back
+				// buffer has no descriptor and always matches the display, so it keeps the frame's own scale.
+				if (resourceData.isActiveTargetBackBuffer)
+				{
+					passData.TargetSize = null;
+				}
+				else
+				{
+					TextureDesc targetDesc = renderGraph.GetTextureDesc(passData.ColorTarget);
+					passData.TargetSize = new Vector2(targetDesc.width, targetDesc.height);
+				}
 				passData.UImGui = uImGui;
 				builder.UseTexture(passData.ColorTarget, AccessFlags.Write);
 				builder.AllowPassCulling(false);
@@ -33,13 +44,14 @@ namespace UImGui.Renderer
 				{
 					ctx.cmd.SetRenderTarget(data.ColorTarget);
 					var nativeCommandBuffer = CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd);
-					data.UImGui.RenderDrawData(nativeCommandBuffer);
+					data.UImGui.RenderDrawData(nativeCommandBuffer, data.TargetSize);
 				});
 			}
 
 			private class PassData
 			{
 				public TextureHandle ColorTarget;
+				public Vector2? TargetSize;
 				public global::UImGui.UImGui UImGui;
 			}
 #else

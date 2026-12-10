@@ -2,10 +2,6 @@ using ImGuiNET;
 using System;
 using UImGui.Assets;
 using UnityEngine;
-using UnityEngine.Rendering;
-#if HAS_URP
-using UnityEngine.Rendering.Universal;
-#endif
 
 namespace UImGui.Platform
 {
@@ -61,17 +57,11 @@ namespace UImGui.Platform
 
 		public virtual void PrepareFrame(ImGuiIOPtr io, Rect displayRect)
 		{
-			float framebufferScale = 1f;
-#if HAS_URP
-			if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urpAsset)
-			{
-				framebufferScale = urpAsset.renderScale;
-			}
-#endif
+			// The renderer matches draw data to its actual target, which may be render-scaled or already upscaled.
 			var displaySize = displayRect.size;
-			var framebufferScaleVector = Vector2.one * framebufferScale;
+			var framebufferScale = Vector2.one;
 			io.DisplaySize = displaySize.AsNumerics();
-			io.DisplayFramebufferScale = framebufferScaleVector.AsNumerics(); // accounts for URP render scale
+			io.DisplayFramebufferScale = framebufferScale.AsNumerics();
 
 			io.DeltaTime = Time.unscaledDeltaTime;
 
